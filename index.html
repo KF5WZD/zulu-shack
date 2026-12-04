@@ -932,16 +932,20 @@ $("gt_res").onclick=function(e){var r=e.target.closest("[data-i]");if(!r)return;
 (function(){var c=$("wx").closest(".card"),body=document.createElement("div"),info=document.createElement("div"),rad=document.createElement("div");
  body.id="wxbody";info.style.flex="1 1 240px";rad.id="radar";rad.style.flex="3 1 320px";rad.style.minWidth="0";
  [$("wx"),$("wx2"),$("grid")].forEach(function(n){info.appendChild(n)});
- info.insertAdjacentHTML("beforeend",'<button id="rdr_t" style="margin-top:10px">Hide radar</button>');
+ info.insertAdjacentHTML("beforeend",'<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><button id="rdr_t">Hide radar</button><span class="dim" style="font-size:12px">Radar:</span><select id="rdr_s" style="padding:3px 4px;font-size:13px;min-width:0"><option value="windy">Windy radar (now)</option><option value="windyf">Windy forecast (ECMWF)</option><option value="wu">Weather Underground</option></select></div>');
  body.appendChild(info);body.appendChild(rad);c.appendChild(body)})();
 function radar(){var r=$("radar");if(!r)return;var la=parseFloat(D.lat),lo=parseFloat(D.lon),t=$("rdr_t");
  if(D.radar===false){r.innerHTML="";r.dataset.u="";t.textContent="Show live radar";return}
  t.textContent="Hide radar";if(navigator.onLine===false){r.innerHTML='<div class="dim">Radar needs an internet connection.</div>';r.dataset.u="";return}
  if(isNaN(la)||isNaN(lo)){r.innerHTML='<div class="dim">Set your location to see radar.</div>';r.dataset.u="";return}
  var u="https://embed.windy.com/embed2.html?lat="+la.toFixed(2)+"&lon="+lo.toFixed(2)+"&detailLat="+la.toFixed(2)+"&detailLon="+lo.toFixed(2)+"&width=650&height=380&zoom=7&level=surface&overlay=radar&product=radar&menu=&message=&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=default&metricTemp=default&radarRange=-1";
+ var sel=$("rdr_s");if(sel)sel.value=D.rsrc==="wu"||D.rsrc==="windyf"?D.rsrc:"windy";
+ if(D.rsrc==="wu"){var wu="https://www.wunderground.com/wundermap?lat="+la.toFixed(3)+"&lon="+lo.toFixed(3)+"&zoom=8&rad=1";if(r.dataset.u===wu)return;r.dataset.u=wu;r.innerHTML='<div style="display:grid;gap:8px;align-content:start"><a href="'+wu+'" target="_blank" rel="noopener" style="display:inline-block;padding:10px 14px;border:1px solid var(--line);border-radius:9px;color:var(--acc);text-decoration:none;width:fit-content">Open Weather Underground radar for your location</a><div class="dim" style="font-size:12px">Weather Underground does not allow its pages to be shown inside other apps, so this opens in a new tab. Choose Windy to see radar here. Needs an internet connection.</div></div>';return}
+ var fc=D.rsrc==="windyf";if(fc)u=u.replace("zoom=7","zoom=6").replace("overlay=radar","overlay=rain").replace("product=radar","product=ecmwf");
  if(r.dataset.u===u)return;r.dataset.u=u;
- r.innerHTML='<iframe src="'+u+'" title="Live radar" loading="lazy" style="width:100%;height:380px;border:0;border-radius:9px"></iframe><div class="dim" style="font-size:12px;margin-top:4px">Live radar by Windy.com. Needs an internet connection.</div>'}
+ r.innerHTML='<iframe src="'+u+'" title="Live radar" loading="lazy" style="width:100%;height:380px;border:0;border-radius:9px"></iframe><div class="dim" style="font-size:12px;margin-top:4px">'+(fc?"Forecast rain and snow (ECMWF model) by Windy.com. Use the timeline to look ahead. Modelled, not observed radar.":"Live radar by Windy.com.")+' Needs an internet connection.</div>'}
 $("rdr_t").onclick=function(){D.radar=(D.radar===false);save();radar()};
+$("rdr_s").onchange=function(){D.rsrc=this.value;save();radar()};
 var TABS={utc:["main","clock"],wx:["main","wx"],jd_d:["main","tz"],sunloc:["main","sun"],sfi:["prop","solar"],map:["prop","map"],gt_in:["prop","grid"],sp_list:["prop","spots"],bands:["more"],sat_list:["sat","passes"],trk_go:["sat","trk"],s_call:["more"],ls_nm:["more"],lg_list:["log","lgmain"],lg_st_b:["log","lgtools"]};
 function showTab(t){D.tab=t;save();$("app").dataset.t=t;glDraw();spMaybe();if(t==="log"&&typeof lgRender==="function")lgRender();document.querySelectorAll("#app .card").forEach(function(c){c.style.display=c.dataset.tab===t?"":"none"});Array.prototype.forEach.call($("tabs").children,function(b){b.classList.toggle("on",b.dataset.t===t)})}
 Object.keys(TABS).forEach(function(id){var c=$(id).closest(".card");c.dataset.tab=TABS[id][0];if(TABS[id][1])c.dataset.k=TABS[id][1]});document.querySelector(".card.links").dataset.tab="more";
