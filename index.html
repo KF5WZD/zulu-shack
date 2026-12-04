@@ -623,7 +623,7 @@ function spRender(){if(!SP)return;var SB=D.spbs||[],m=$("sp_m").value,s=$("sp_s"
  $("sp_lct").textContent=CL[D.cls||2]+" privileges only";$("sp_h").textContent=lc&&hid?hid+" spot"+(hid>1?"s":"")+" hidden (outside "+CL[D.cls||2]+" privileges)":"";
  var st0=$("sp_list").scrollTop;$("sp_list").innerHTML=SP.vis.length?SP.vis.slice(0,150).map(function(x,i){var ag=Math.round((now-x.t)/6e4);return'<div data-i="'+i+'" style="display:grid;grid-template-columns:10px 58px 38px 1fr 36px;gap:6px;align-items:center;padding:4px 6px;border-radius:7px;font-size:13px;cursor:pointer;background:'+(SP.sel===x?"var(--line);box-shadow:inset 0 0 0 2px var(--acc)":"var(--bg)")+'"><i style="width:10px;height:10px;border-radius:50%;background:'+spCol(x)+'"></i><span>'+(x.f/1e6).toFixed(3)+'</span><span class="dim" style="font-size:11px">'+esc(x.mode.slice(0,5))+'</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><a href="'+qrz(x.call)+'" target="_blank" rel="noopener" title="Look up on QRZ" style="color:var(--tx);text-decoration:underline;text-decoration-color:var(--acc)"><b>'+esc(x.call)+'</b></a>'+lgBadge(x)+(x.ref?' <span class="dim" style="font-size:11px">'+esc(x.ref)+'</span>':'')+'</span><span class="dim" style="font-size:11px">'+spAge(ag)+'</span></div>'}).join(""):'<div class="dim" style="font-size:13px">'+(SP.t?"No spots match these filters.":"Waiting for spots\u2026")+'</div>';
  var si=SP.sel?SP.vis.indexOf(SP.sel):-1,sl2=$("sp_list"),re=si>-1?sl2.querySelector('[data-i="'+si+'"]'):null;sl2.scrollTop=st0;if(re&&(re.offsetTop<sl2.scrollTop||re.offsetTop+re.offsetHeight>sl2.scrollTop+sl2.clientHeight))sl2.scrollTop=re.offsetTop-sl2.clientHeight/2;
- spLeg();var mp=$("map_pin");if(SP.sel&&mp&&mp.textContent.indexOf("QRZ")<0)mp.insertAdjacentHTML("beforeend",' · <a href="'+qrz(SP.sel.call)+'" target="_blank" rel="noopener" style="color:var(--acc)">Open '+esc(SP.sel.call)+' on QRZ</a> · <a href="#" data-lg="1" style="color:var(--acc)">Log contact</a>');sunmap()}
+ spLeg();var mp=$("map_pin");if(SP.sel&&mp&&mp.textContent.indexOf("QRZ")<0)mp.insertAdjacentHTML("beforeend",' · <a href="'+qrz(SP.sel.call)+'" target="_blank" rel="noopener" style="color:var(--acc)">Open '+esc(SP.sel.call)+' on QRZ</a> · <button data-lg="1" style="padding:3px 10px;font-size:13px">Log QSO</button>');sunmap()}
 function spLayout(W,Hh,mv){var a=[];SP.vis.forEach(function(s){s._x=null;s._c=0;if(s.la==null)return;s._x=((s.lo+180)/360*W-mv.x0)*mv.k;s._y=((90-s.la)/180*Hh-mv.y0)*mv.k;
   var g=null;for(var i=0;i<a.length;i++)if(Math.hypot(a[i].cx-s._x,a[i].cy-s._y)<12){g=a[i];break}
   if(!g){g={cx:s._x,cy:s._y,m:[]};a.push(g)}g.m.push(s)});
@@ -649,6 +649,7 @@ $("sp_list").onclick=function(e){var r=e.target.closest("[data-i]");if(!r)return
  function gotoBox(b){var W=cv.width,H=cv.height,x1=(b[0]+180)/360*W,x2=(b[1]+180)/360*W,y1=(90-b[3])/180*H,y2=(90-b[2])/180*H,k=Math.max(1,Math.min(8,Math.min(W/(x2-x1),H/(y2-y1))));MV={k:k,x0:(x1+x2)/2-W/(2*k),y0:(y1+y2)/2-H/(2*k)};clampV();redraw()}
  $("mz_i").onclick=function(){zoomAt(1.5,cv.width/2,cv.height/2)};$("mz_o").onclick=function(){zoomAt(1/1.5,cv.width/2,cv.height/2)};
  $("mz_r").onclick=function(){MV=null;redraw()};
+ window.spFocus=function(la,lo){gotoBox([lo-35,lo+35,la-18,la+18])};
  $("mz").onclick=function(e){var n=e.target.dataset.rg;if(!n)return;if(n==="me"){var la=parseFloat(D.lat),lo=parseFloat(D.lon);if(isNaN(la)||isNaN(lo))return;gotoBox([lo-25,lo+25,la-12.5,la+12.5])}else gotoBox(rg[n])};
  function cpt(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*cv.width,y:(e.clientY-r.top)/r.height*cv.height}}
  function dist(){var a=Object.keys(Pt).map(function(i){return Pt[i]});return a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}
@@ -879,7 +880,10 @@ function lgPv(){var la=parseFloat(D.lat),lo=parseFloat(D.lon),e=$("ls_pv");if(!e
  $("lg_file").onchange=function(){var f=this.files[0],me=this;if(!f)return;var r=new FileReader();r.onload=function(){try{var o=lgImport(new Uint8Array(r.result));$("lg_n").textContent="Imported "+o.n+" contact"+(o.n===1?"":"s")+(o.skip?"; skipped "+o.skip+" duplicate or unreadable.":".")}catch(e){$("lg_n").textContent="Couldn\u2019t read that file."}};r.readAsArrayBuffer(f);me.value=""};
  $("lg_bx").onclick=function(){$("lg_sc").value="new";showTab("log")};
  $("map_pin").onclick=function(e){if(e.target.dataset&&e.target.dataset.lg){e.preventDefault();if(SP&&SP.sel)lgOpen(SP.sel)}};
- var oc=$("sp_list").onclick;$("sp_list").onclick=function(e){var r=e.target.closest("[data-i]"),s=r&&SP.vis[+r.dataset.i],link=e.target.closest("a");oc.call(this,e);if(s&&!link)lgOpen(s)};
+ var oc=$("sp_list").onclick;$("sp_list").onclick=function(e){var r=e.target.closest("[data-i]"),s=r&&SP.vis[+r.dataset.i],link=e.target.closest("a"),prev=SP.sel;oc.call(this,e);if(!s||link)return;
+  if(prev===s){lgOpen(s);return}
+  if(s.la!=null){if(window.spFocus)spFocus(s.la,s.lo)}else{$("map_pin").textContent=s.call+" \u00b7 "+(s.f/1e6).toFixed(3)+" MHz \u00b7 "+s.mode+" \u00b7 no map location for this spot";spRender()}
+  try{$("map").scrollIntoView({behavior:"smooth",block:"nearest"})}catch(x){}};
  $("sp_hw").checked=!!D.sphw;$("sp_hw").onchange=function(){D.sphw=this.checked;save();SP.sel=null;spRender()};
  lgDb(function(db){if(!db){$("lg_n").textContent="Log storage isn\u2019t available in this browser.";return}var rq=db.transaction("q").objectStore("q").getAll();rq.onsuccess=function(){LG=rq.result||[];lgIdx();lgRender();lgBan();spRender()}});
  lgRender();setInterval(lgBan,60000)})();
