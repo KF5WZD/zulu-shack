@@ -985,6 +985,12 @@ $("g_go").onclick=function(){var c=$("g_call").value.trim().toUpperCase();
 $("so").onclick=function(){D.signed=false;save();openGate()};
 if(D.signed&&D.call&&D.lat&&D.lon)enterApp();else openGate();
 })();
+
+/* Auto-capitalize everything typed in text boxes (phone keyboards and desktop). Skipped: URLs, read-only, numbers, the TLE paste box. */
+(function(){var NO={s_url:1};
+ function ok(e){return e&&e.tagName==="INPUT"&&(!e.type||e.type==="text"||e.type==="search")&&!e.readOnly&&!NO[e.id]&&e.dataset.nocaps===undefined&&!/^(numeric|decimal)$/.test(e.getAttribute("inputmode")||"")}
+ document.addEventListener("focusin",function(e){if(ok(e.target))e.target.setAttribute("autocapitalize","characters")},true);
+ document.addEventListener("input",function(e){var t=e.target;if(!ok(t)||e.isComposing)return;var v=t.value,u=v.toUpperCase();if(v===u)return;var a=t.selectionStart,b=t.selectionEnd;t.value=u;try{t.setSelectionRange(a,b)}catch(x){}},true)})();
 </script>
 </body>
 </html>
