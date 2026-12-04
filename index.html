@@ -793,7 +793,7 @@ function lgBuild(){document.body.insertAdjacentHTML("beforeend",'<div id="lg_m" 
  +'<label>Callsign<input id="lg_call" autocapitalize="characters" autocomplete="off"></label><label>Frequency (MHz)<input id="lg_f" inputmode="decimal"></label>'
  +'<label>Mode<select id="lg_mode"></select></label><label>Band<input id="lg_band" readonly></label>'
  +'<label>Date (UTC)<input id="lg_date" placeholder="YYYY-MM-DD"></label><label>Time on (UTC)<input id="lg_time" placeholder="HH:MM:SS"></label>'
- +'<label>RST sent<input id="lg_rs"></label><label>RST received<input id="lg_rr"></label>'
+ +'<label>RST sent<input id="lg_rs" inputmode="numeric"></label><label>RST received<input id="lg_rr" inputmode="numeric"></label>'
  +'<label>Name<input id="lg_name"></label><label>QTH<input id="lg_qth"></label>'
  +'<label>State<input id="lg_st" maxlength="3"></label><label>Grid<input id="lg_gr" autocomplete="off"></label>'
  +'<label>POTA / SOTA reference<input id="lg_ref" autocomplete="off"></label><label>Power (W)<input id="lg_pw" inputmode="numeric"></label>'
@@ -803,6 +803,7 @@ function lgBuild(){document.body.insertAdjacentHTML("beforeend",'<div id="lg_m" 
  +'</div></div>');
  $("lg_mode").innerHTML=LGMODES.map(function(m){return"<option>"+m+"</option>"}).join("")}
 function lgClose(){$("lg_m").style.display="none";document.body.style.overflow="";LGM=null}
+function lgKb(){var t=spGrp($("lg_mode").value)==="DG"?"text":"numeric";$("lg_rs").setAttribute("inputmode",t);$("lg_rr").setAttribute("inputmode",t)}
 function lgRst(m){var g=spGrp(m);return m==="CW"?"599":(g==="PH"||m==="FM"||m==="AM"||m==="SSB")?"59":""}
 function lgOpen(s,rec){if(!$("lg_m"))lgBuild();var q=rec||{},now=Date.now(),t=rec?rec._t:now,mode=rec?q.MODE:s?(/^(USB|LSB)$/i.test(s.mode)?"SSB":(s.mode||"")):"";
  LGM={rec:rec||null,spot:s||null};
@@ -815,7 +816,7 @@ function lgOpen(s,rec){if(!$("lg_m"))lgBuild();var q=rec||{},now=Date.now(),t=re
  $("lg_rs").value=rec?(q.RST_SENT||""):lgRst(mode);$("lg_rr").value=rec?(q.RST_RCVD||""):lgRst(mode);
  $("lg_name").value=rec?(q.NAME||""):(s&&s.nm)||"";$("lg_qth").value=rec?(q.QTH||""):(s&&s.qth)||"";$("lg_st").value=rec?(q.STATE||""):(s&&s.st)||"";$("lg_gr").value=rec?(q.GRIDSQUARE||""):(s&&s.gr)||"";
  $("lg_ref").value=rec?(q.POTA_REF||q.SOTA_REF||""):(s&&s.ref)||"";$("lg_pw").value=rec?(q.TX_PWR||""):((D.ls||{}).pw||"");$("lg_cm").value=rec?(q.COMMENT||""):"";
- $("lg_msg").textContent="";$("lg_qrz").href=qrz($("lg_call").value||"");lgInfo();$("lg_m").style.display="";document.body.style.overflow="hidden";$("lg_m").scrollTop=0}
+ lgKb();$("lg_msg").textContent="";$("lg_qrz").href=qrz($("lg_call").value||"");lgInfo();$("lg_m").style.display="";document.body.style.overflow="hidden";$("lg_m").scrollTop=0}
 function lgInfo(){var c=$("lg_call").value.trim().toUpperCase(),el=$("lg_info"),ed=LGM&&LGM.rec,a=(LGI[c]||[]).filter(function(q){return!ed||q._id!==LGM.rec._id});
  $("lg_qrz").href=qrz(c||"");if(!c||!a.length){el.textContent="";return}
  a.sort(function(x,y){return y._t-x._t});var d0=utcStart(),b=bandOf(parseFloat($("lg_f").value)*1e6),g=spGrp($("lg_mode").value),dupe=a.some(function(q){return q._t>=d0&&q.BAND===b&&spGrp(q.MODE)===g});
@@ -868,7 +869,7 @@ function lgPv(){var la=parseFloat(D.lat),lo=parseFloat(D.lon),e=$("ls_pv");if(!e
  lgBuild();
  $("lg_x").onclick=lgClose;$("lg_no").onclick=lgClose;$("lg_ok").onclick=lgSave;$("lg_now").onclick=function(){var t=Date.now(),d=lgDay(t),tt=lgTm(t);$("lg_date").value=d.slice(0,4)+"-"+d.slice(4,6)+"-"+d.slice(6,8);$("lg_time").value=tt.slice(0,2)+":"+tt.slice(2,4)+":"+tt.slice(4,6);lgInfo()};
  $("lg_dl").onclick=function(){if(LGM&&LGM.rec&&confirm("Delete this contact from your log?")){var r=LGM.rec;LG.splice(LG.indexOf(r),1);lgDelDb(r._id);lgIdx();lgRender();lgBan();spRender();lgClose();lgToast("Deleted "+r.CALL)}};
- $("lg_call").oninput=function(){this.value=this.value.toUpperCase();lgInfo()};$("lg_f").oninput=function(){$("lg_band").value=bandOf(parseFloat(this.value)*1e6)||"";lgInfo()};$("lg_mode").onchange=function(){lgInfo()};
+ $("lg_call").oninput=function(){this.value=this.value.toUpperCase();lgInfo()};$("lg_f").oninput=function(){$("lg_band").value=bandOf(parseFloat(this.value)*1e6)||"";lgInfo()};$("lg_mode").onchange=function(){lgKb();lgInfo()};
  $("lg_m").onclick=function(e){if(e.target===this)lgClose()};
  $("lg_q").oninput=function(){LGV=30;lgRender()};$("lg_td").onclick=function(){LGT=!LGT;LGV=30;lgRender()};$("lg_add").onclick=function(){lgOpen(null,null)};
  $("lg_more").onclick=function(){LGV+=50;lgRender()};
